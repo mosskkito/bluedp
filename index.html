@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blue Dolphin OS — Photo Booth</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky-bg">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div>
+  <div class="ocean"></div>
+  <div class="swim dolphin">🐬</div><div class="swim fish">🐠</div><div class="swim jelly">🪼</div>
+</div>
+
+<header class="menubar">
+  <b>🐬 Blue Dolphin OS</b>
+  <div id="clock"></div>
+</header>
+
+<div class="desktop-icons">
+  <button data-open="booth"><span>📷</span>Photo Booth</button>
+  <button data-open="gallery"><span>🖼️</span>Gallery</button>
+  <button data-open="fortune"><span>🔮</span>Fortune</button>
+  <button data-open="diary"><span>📖</span>Diary</button>
+</div>
+
+<section class="window active" id="booth">
+  <div class="titlebar">
+    <span>📷 Blue Dolphin Photo Booth</span>
+    <div><button class="min">—</button><button class="close">×</button></div>
+  </div>
+
+  <div class="window-body booth-grid">
+    <div class="viewer-panel">
+      <div id="cameraFrame" class="camera-frame">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="overlay"></canvas>
+        <div id="countdown" class="countdown"></div>
+        <div id="cameraHint" class="camera-hint">카메라를 켜 주세요</div>
+      </div>
+
+      <div id="resultPanel" class="result-panel hidden">
+        <img id="resultImage" alt="촬영 결과">
+        <div class="result-actions">
+          <button id="retakeBtn">↩ 다시 찍기</button>
+          <button id="decorateBtn">✨ 꾸미기</button>
+          <button id="saveGalleryBtn">💾 갤러리 저장</button>
+          <button id="downloadBtn">⬇ 다운로드</button>
+        </div>
+      </div>
+
+      <div class="status-line" id="statusLine">GitHub Pages의 HTTPS 주소에서 카메라가 작동합니다.</div>
+    </div>
+
+    <aside class="side-controls">
+      <button id="startCamera" class="main-btn">카메라 켜기</button>
+
+      <div class="segmented">
+        <button class="mode active" data-mode="single">1장</button>
+        <button class="mode" data-mode="strip">4컷</button>
+      </div>
+
+      <label>타이머
+        <select id="timerSelect">
+          <option value="0">즉시</option>
+          <option value="3" selected>3초</option>
+          <option value="5">5초</option>
+          <option value="10">10초</option>
+        </select>
+      </label>
+
+      <button id="mirrorBtn">좌우반전: ON</button>
+
+      <label>필터
+        <select id="filterSelect">
+          <option value="none">기본</option>
+          <option value="aqua">Aqua Pop</option>
+          <option value="dream">Dream Glow</option>
+          <option value="warm">Warm Candy</option>
+          <option value="mono">Mono</option>
+          <option value="retro">Retro Film</option>
+        </select>
+      </label>
+
+      <label>배경
+        <select id="backgroundSelect">
+          <option value="none">기본 카메라</option>
+          <option value="underwater">바닷속 오버레이</option>
+          <option value="sky">하늘 오버레이</option>
+          <option value="sunset">핑크 석양</option>
+          <option value="deepsea">심해</option>
+        </select>
+      </label>
+
+      <label>실시간 얼굴 스티커
+        <select id="liveStickerSelect">
+          <option value="none">없음</option>
+          <option value="glasses">😎 선글라스</option>
+          <option value="crown">👑 왕관</option>
+          <option value="heart">💙 하트</option>
+          <option value="dolphin">🐬 돌고래</option>
+        </select>
+      </label>
+
+      <div class="face-note">얼굴 인식이 로드되면 스티커가 얼굴을 따라갑니다. 실패해도 촬영 후 꾸미기는 항상 사용할 수 있습니다.</div>
+
+      <button id="shootBtn" class="shoot-btn">📸 촬영</button>
+    </aside>
+  </div>
+</section>
+
+<section class="window" id="gallery" style="left:18%;top:12%;width:min(800px,94vw)">
+  <div class="titlebar"><span>🖼️ Gallery</span><div><button class="min">—</button><button class="close">×</button></div></div>
+  <div class="window-body"><div id="galleryGrid" class="gallery-grid"></div></div>
+</section>
+
+<section class="window" id="fortune" style="left:27%;top:17%;width:min(500px,90vw)">
+  <div class="titlebar"><span>🔮 Dolphin Fortune</span><div><button class="min">—</button><button class="close">×</button></div></div>
+  <div class="window-body fortune-body">
+    <div class="big-dolphin">🐬</div>
+    <div id="fortuneText" class="fortune-card">돌고래를 눌러 오늘의 운세를 봐!</div>
+    <button id="fortuneBtn">운세 보기</button>
+  </div>
+</section>
+
+<section class="window" id="diary" style="left:23%;top:14%;width:min(620px,92vw)">
+  <div class="titlebar"><span>📖 Diary</span><div><button class="min">—</button><button class="close">×</button></div></div>
+  <div class="window-body">
+    <input id="diaryTitle" class="input" placeholder="제목">
+    <textarea id="diaryText" class="textarea" placeholder="오늘의 기록"></textarea>
+    <button id="saveDiary">저장</button>
+    <div id="diaryList"></div>
+  </div>
+</section>
+
+<div class="editor-modal" id="editorModal">
+  <div class="editor-shell">
+    <div class="editor-head">
+      <b>✨ 스티커사진 꾸미기</b>
+      <button id="closeEditor">×</button>
+    </div>
+
+    <div class="editor-grid">
+      <div class="canvas-wrap"><canvas id="editorCanvas" width="960" height="720"></canvas></div>
+
+      <aside class="editor-tools">
+        <b>스티커 추가</b>
+        <div id="stickerButtons" class="sticker-grid"></div>
+
+        <label>크기
+          <input type="range" id="stickerSize" min="25" max="260" value="100">
+        </label>
+
+        <label>회전
+          <input type="range" id="stickerRotate" min="-180" max="180" value="0">
+        </label>
+
+        <button id="bringFront">맨 앞으로</button>
+        <button id="sendBack">맨 뒤로</button>
+        <button id="deleteSticker">선택 삭제</button>
+        <button id="clearStickers">전체 삭제</button>
+        <button id="finishEdit" class="main-btn">꾸미기 완료</button>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<section class="music-player" id="musicPlayer">
+  <div class="music-title" id="musicHandle">
+    <span>🎵 Dolphin Music</span><button id="collapseMusic">—</button>
+  </div>
+  <div class="music-body" id="musicBody">
+    <select id="trackSelect"></select>
+    <div id="trackDesc" class="track-desc"></div>
+    <div class="music-buttons">
+      <button id="prevTrack">⏮</button>
+      <button id="playPause">▶</button>
+      <button id="nextTrack">⏭</button>
+      <button id="shuffleBtn">🔀</button>
+      <button id="repeatBtn">🔁</button>
+    </div>
+    <label>볼륨 <input id="volume" type="range" min="0" max="1" step=".01" value=".35"></label>
+  </div>
+</section>
+
+<footer class="taskbar">
+  <button id="startBtn">🐬 START</button>
+  <span>Blue Dolphin OS</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
